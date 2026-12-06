@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { FALLBACK_TRIP_IMAGE, type Category, type Trip } from "@/lib/discover";
 import { fareHarborAffiliate } from "@/lib/services/channels/fareharbor/links";
 import { rezdyConfig } from "@/lib/services/channels/rezdy/api";
+import { ensureOperatorSlug } from "@/lib/services/operators/operator-slug";
 
 const CATEGORY_MAP: Record<string, Category> = {
   dive: "Dive",
@@ -39,15 +40,23 @@ const FALLBACK_IMAGE = FALLBACK_TRIP_IMAGE;
  * price - Trip.price is load-bearing for the "A$X/guest" display and the 5%-of-fare math in
  * TripSheet, both un-guarded in the UI, so showing one without a real number would look broken.
  */
-export async function fetchSyncedTrips(): Promise<Trip[]> {
+export async function fetchSyncedTrips(only?: { operatorProfileId?: string }): Promise<Trip[]> {
   const listings = await prisma.operatorListing.findMany({
-    where: { status: "LIVE", priceFrom: { not: null } },
+    where: { status: "LIVE", priceFrom: { not: null }, ...(only?.operatorProfileId ? { operatorProfileId: only.operatorProfileId } : {}) },
     include: {
-      operatorProfile: { select: { companyName: true } },
+      operatorProfile: { select: { id: true, companyName: true, slug: true, logoUrl: true } },
       _count: { select: { schedules: { where: { active: true } }, rates: { where: { active: true } } } },
     },
     orderBy: { publishedAt: "desc" },
   });
+
+  // A profile made after the slugs were handed out gets its address now, so its trips can link to it.
+  const slugs = new Map<string, string>();
+  const counts = new Map<string, number>();
+  for (const { operatorProfile } of listings) {
+    if (!slugs.has(operatorProfile.id)) slugs.set(operatorProfile.id, await ensureOperatorSlug(operatorProfile));
+    counts.set(operatorProfile.id, (counts.get(operatorProfile.id) ?? 0) + 1);
+  }
 
   const rezdyOn = Boolean(rezdyConfig());
   const fareHarborOn = Boolean(fareHarborAffiliate());
@@ -60,10 +69,18 @@ export async function fetchSyncedTrips(): Promise<Trip[]> {
     return listing._count.schedules > 0 && listing._count.rates > 0;
   };
 
-  return listings.map((listing) => listingToTrip(listing, bookable(listing) ? `/book/${listing.slug}` : undefined));
+  return listings.map((listing) =>
+    listingToTrip(
+      {
+        ...listing,
+        operatorProfile: { ...listing.operatorProfile, slug: slugs.get(listing.operatorProfile.id) ?? null, tripCount: counts.get(listing.operatorProfile.id) },
+      },
+      bookable(listing) ? `/book/${listing.slug}` : undefined,
+    ),
+  );
 }
 
-type ListingForTrip = OperatorListing & { operatorProfile: { companyName: string | null } };
+type ListingForTrip = OperatorListing & { operatorProfile: { companyName: string | null; slug?: string | null; logoUrl?: string | null; tripCount?: number } };
 
 /**
  * One live listing in the Trip shape the grid and sheet render. Pure, so it can be tested without a
@@ -76,6 +93,9 @@ export function listingToTrip(listing: ListingForTrip, bookUrl?: string): Trip {
     category: mapCategory(listing.category),
     region: listing.region,
     operator: listing.operatorProfile.companyName || listing.title,
+    ...(listing.operatorProfile.slug ? { operatorSlug: listing.operatorProfile.slug } : {}),
+    ...(listing.operatorProfile.logoUrl ? { operatorLogo: listing.operatorProfile.logoUrl } : {}),
+    ...(listing.operatorProfile.tripCount ? { operatorTrips: listing.operatorProfile.tripCount } : {}),
     duration: "Full day",
     detail: listing.maxGuests ? `Up to ${listing.maxGuests} guests` : "Small group",
     // Universal, true for every trip on the platform - not a claim about this specific operator.

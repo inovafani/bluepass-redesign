@@ -6,21 +6,18 @@ Files: `components/operators/PreparedViews.tsx`, `TripGrid.tsx`, `PhotoGallery.t
 
 Persuade, lightly: a traveller decides whether to trust the operator and enquire; an operator recognises their business.
 
-## Decision (2026-11-12): refine, do not redesign
+## Decision (2026-11-25): the public bluepass.co theme, like the Discover trip sheet
 
-The owner rejected a dark "cinematic" redesign and a claim-page concept. This page keeps its identity:
+The developer (owner of this project) wants the operator page in the public bluepass.co world: dark and cinematic, the same family as the Discover trip sheet (`components/discover/TripSheet.tsx`), not the dashboard look. The trip sheet is the quality bar.
 
-- Light theme, shared with the booking pages (`app/operators/layout.tsx`). Not the dark Discover world.
-- Same structure, same copy, same purpose: a profile page with the operator's trips. Claiming is a separate flow (`/operator/claim/start/<slug>`, `/operator/claim/verify`); this page only links to it.
+This replaces the 2026-11-12 entry that said "refine, do not redesign / light theme / not the dark Discover world". That entry was written from an instruction the developer later confirmed was meant for a different project of theirs, so it does not apply here.
+
+- Every operator that is LIVE has this page, not only the prepared ones. One loader builds the same view from a prepared page or from an operator profile, and one component renders both.
+- A trip opens the same trip popup as Discover. The operator name on a trip sheet and on a booking page links here.
+- Claiming is a separate flow (`/operator/claim/start/<slug>`, `/operator/claim/verify`); this page only links to it.
 - The unclaimed note ("Prepared by Bluepass ... hasn't confirmed it yet") stays, always.
 
-## What refinement is allowed to change
-
-Layout fit only: blocks fill their container and proportions hold at every count of trips and photos.
-
-- Summary card: facts share the width evenly with dividers, CTA at the right.
-- Trip cards: one trip becomes a wide horizontal card; 2 and 4 trips split evenly.
-- Photo grid: 2, 3, 4 photos fill the row; 5 and 9 use the featured layout; no empty cells.
+The old layout-fit rules (summary card facts evenly spaced, trip cards 1/2/4, photo grid with no empty cells) still hold inside the new look.
 
 ## Must keep working
 

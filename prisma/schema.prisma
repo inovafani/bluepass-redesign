@@ -475,6 +475,18 @@ model OperatorProfile {
   whatsappE164            String?
   websiteUrl              String?
   claimedOperatorSlug     String?
+  /// The address of the operator's public page (/operators/<slug>). Every operator has one; a
+  /// claimed prepared page keeps its original slug. Created on demand for newer profiles.
+  slug                   String?   @unique
+  /// What the operator says about themselves on their public page. Optional.
+  about                  String?
+  /// Their logo, shown on their public page. Optional.
+  logoUrl                String?
+  /// The photo at the top of their public page. Optional: without it the page uses the first gallery
+  /// photo, then a photo from one of their trips.
+  coverUrl               String?
+  /// Photos on their public page, in order, below their trips. Every address is one of our own uploads.
+  galleryUrls            String[]  @default([])
   claimedYachtSlugs       String[]                    @default([])
   claimedAt               DateTime?
   notes                   String?

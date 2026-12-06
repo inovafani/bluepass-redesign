@@ -72,6 +72,11 @@ export type Trip = {
   rating?: number;
   reviews?: number;
   operator: string;
+  /** The address of the operator's public page (/operators/<slug>), when the trip's operator has one. */
+  operatorSlug?: string;
+  /** The operator's logo and how many trips they run on Bluepass, for the operator card on the sheet. */
+  operatorLogo?: string;
+  operatorTrips?: number;
   duration: string;
   detail: string;
   impact: string;

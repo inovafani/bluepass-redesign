@@ -1,0 +1,345 @@
+/* Public operator page ------------------------------------------------------
+   Built at the scale of the rest of the site: Discover's 1360px wrap, the trip sheet's title size
+   (62px at most) and hairline facts, and the Discover trip card itself (.trip in globals.css) for
+   each trip. What is specific to this page is only the opening, the facts row and the 5% card. */
+.opx {
+  --opx-pad: clamp(20px, 3vw, 40px);
+  min-height: 100svh;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+.opx-wrap {
+  width: min(calc(1360px + 2 * var(--opx-pad)), 100%);
+  margin-inline: auto;
+  padding-inline: var(--opx-pad);
+}
+.opx-muted {
+  color: var(--color-ink-muted);
+}
+
+/* Opening ------------------------------------------------------------------ */
+.opx-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(320px, 44svh, 460px);
+  overflow: hidden;
+  background: var(--color-surface-1);
+}
+.opx-hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+}
+.opx-hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(10, 10, 9, 0.55) 0%, rgba(10, 10, 9, 0.12) 36%, rgba(10, 10, 9, 0.88) 100%);
+  pointer-events: none;
+}
+.opx-hero--plain {
+  /* No photo: depth contours and a cool light, not an empty frame. */
+  min-height: clamp(260px, 34svh, 340px);
+  background-image:
+    radial-gradient(70% 90% at 88% 6%, rgba(0, 153, 255, 0.18), transparent 62%),
+    radial-gradient(60% 70% at 6% 100%, rgba(34, 197, 94, 0.09), transparent 60%),
+    repeating-radial-gradient(circle at 92% -10%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 34px);
+}
+.opx-hero__inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 110px;
+  padding-bottom: clamp(20px, 2.6vw, 32px);
+}
+.opx-hero__copy {
+  min-width: 0;
+}
+.opx-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+/* The same title as the trip sheet's. */
+.opx-title {
+  margin: 6px 0 0;
+  font-size: clamp(34px, 5vw, 62px);
+  letter-spacing: clamp(-3.1px, -0.25vw, -1.6px);
+  text-wrap: balance;
+}
+.opx-buy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  flex: none;
+}
+.opx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-hairline);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.opx-pill:hover {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.opx-pill--solid {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--color-on-primary);
+}
+.opx-pill--solid:hover {
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--color-on-primary);
+}
+.trip:hover .opx-pill {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--color-on-primary);
+}
+.opx-chip--go {
+  border-color: rgba(34, 197, 94, 0.55);
+  color: var(--color-semantic-success);
+}
+
+/* Facts: the trip sheet's row ---------------------------------------------- */
+.opx-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--color-hairline-soft);
+  border-top: 1px solid var(--color-hairline-soft);
+  border-bottom: 1px solid var(--color-hairline-soft);
+}
+.opx-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 14px 16px 0;
+  background: var(--color-canvas);
+}
+.opx-fact:not(:first-child) {
+  padding-left: 16px;
+}
+.opx-fact dt {
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+}
+.opx-fact dd {
+  margin: 0;
+  color: var(--color-ink);
+}
+.opx-vetted {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-semantic-success) !important;
+}
+.opx-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+}
+.opx-site:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-ink);
+}
+
+/* About -------------------------------------------------------------------- */
+.opx-about {
+  margin: 32px 0 0;
+  max-width: 68ch;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.5;
+}
+
+/* Trips: Discover's cards, in Discover's grid ------------------------------- */
+.opx-trips {
+  margin-top: 56px;
+  scroll-margin-top: 96px;
+}
+.opx-h2 {
+  margin: 0;
+}
+.opx-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+/* One or two trips keep a trip card's own width instead of stretching. */
+.opx-grid--few {
+  grid-template-columns: repeat(2, minmax(0, 430px));
+}
+.opx-grid .trip {
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.opx-grid .trip:hover {
+  color: inherit;
+  text-decoration: none;
+  transform: translateY(-3px);
+}
+.opx-grid .trip:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 3px;
+}
+.opx-grid .trip__name {
+  margin: 4px 0 0;
+}
+@media (max-width: 1180px) {
+  .opx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .opx-grid,
+  .opx-grid--few {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Gallery: below the trips, in the same three columns --------------------- */
+.opx-gallery {
+  margin-top: 56px;
+}
+.opx-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.opx-gallery__item {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-1);
+}
+.opx-gallery__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 1180px) {
+  .opx-gallery__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .opx-gallery__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The 5%: the trip sheet's green block, across the page --------------------- */
+.opx-reef {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+  margin: 64px 0 88px;
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--color-semantic-success) 8%, var(--color-surface-1));
+}
+.opx-reef__num {
+  margin: 0;
+  color: var(--color-semantic-success);
+  font-variant-numeric: tabular-nums;
+}
+.opx-reef__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 62ch;
+}
+.opx-reef__copy h2 {
+  margin: 0;
+}
+.opx-reef__copy p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+}
+.opx-reef__link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-body-sm-size);
+  color: var(--color-semantic-success);
+  text-underline-offset: 3px;
+  text-decoration: underline;
+  text-decoration-color: rgba(34, 197, 94, 0.4);
+}
+.opx-reef__link:hover {
+  color: var(--color-semantic-success);
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 700px) {
+  .opx-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .opx-fact:nth-child(odd) {
+    padding-left: 0;
+  }
+  .opx-fact:nth-child(even) {
+    padding-left: 16px;
+  }
+  .opx-hero__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .opx-buy {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .opx-reef {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opx-grid .trip {
+    transition: none;
+  }
+  .opx-grid .trip:hover {
+    transform: none;
+  }
+}

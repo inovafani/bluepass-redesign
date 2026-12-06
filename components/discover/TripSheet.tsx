@@ -7,6 +7,7 @@ import { gsap, useGSAP, reduced } from "@/lib/gsap";
 import { lockScroll, unlockScroll } from "@/lib/lenis";
 import { categoryIcon, platformCancellationPolicy, standardExclusions, tripMoney } from "@/lib/discover";
 import { threeWays } from "@/lib/data";
+import OperatorCard from "../operators/OperatorCard";
 import Button from "../ui/Button";
 import { MaskLines } from "../ui/Text";
 import { useDiscover } from "./DiscoverState";
@@ -310,6 +311,12 @@ export default function TripSheet() {
                   </div>
                 ))}
               </div>
+
+              {trip.operatorSlug ? (
+                <div className="tsheet__block">
+                  <OperatorCard name={trip.operator} slug={trip.operatorSlug} logoUrl={trip.operatorLogo} tripCount={trip.operatorTrips} region={trip.region} />
+                </div>
+              ) : null}
 
               {trip.gallery.length > 0 ? (
                 <section className="tsheet__block">

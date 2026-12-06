@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import OperatorCard from "@/components/operators/OperatorCard";
 import SiteFooter from "@/components/SiteFooter";
+import { prisma } from "@/lib/db/prisma";
+import { ensureOperatorSlug } from "@/lib/services/operators/operator-slug";
 import BookingPanel from "@/components/rails/BookingPanel";
 import FareHarborPanel from "@/components/rails/FareHarborPanel";
 import { bookableTrip, checkoutFor, openingMonth, tripHeadline } from "@/lib/services/channels/trips";
@@ -32,6 +36,12 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
   const trip = await bookableTrip(slug);
   if (!trip) notFound();
   const { listing } = trip;
+  const operator = await prisma.operatorProfile.findUnique({ where: { id: listing.operatorProfileId }, select: { id: true, slug: true, companyName: true, logoUrl: true, status: true } });
+  const operatorSlug = operator ? await ensureOperatorSlug(operator) : null;
+  // The card only links to a page a traveller can open: an operator who is approved or live.
+  const operatorTrips = operator && (operator.status === "APPROVED" || operator.status === "LIVE")
+    ? await prisma.operatorListing.count({ where: { operatorProfileId: operator.id, status: "LIVE" } })
+    : 0;
 
   const now = new Date();
   const fromCents = tripHeadline(trip, now);
@@ -66,7 +76,9 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         <header className="bk-hero" style={{ backgroundImage: cssImage(listing.heroImageUrl || FALLBACK_TRIP_IMAGE) }}>
           <div className="bk-hero__shade" />
           <div className="bk-hero__copy">
-            <p className="ds-micro bk-hero__eyebrow">{listing.region} · {trip.operatorName}</p>
+            <p className="ds-micro bk-hero__eyebrow">
+              {listing.region} · {operatorSlug ? <Link href={`/operators/${operatorSlug}`} className="bk-hero__operator">{trip.operatorName}</Link> : trip.operatorName}
+            </p>
             <h1 className="ds-display-lg bk-hero__title">{listing.title}</h1>
           </div>
         </header>
@@ -88,6 +100,11 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
                 <h2 className="ds-micro bk-about__label">Good to know</h2>
                 <p className="ds-body bk-about__note">{listing.confirmationNote}</p>
               </>
+            ) : null}
+            {operator && operatorSlug && operatorTrips ? (
+              <div className="bk-about__operator">
+                <OperatorCard name={trip.operatorName} slug={operatorSlug} logoUrl={operator.logoUrl} tripCount={operatorTrips} region={listing.region} />
+              </div>
             ) : null}
             <p className="ds-body-sm bk-about__reef">
               Booked at the operator&rsquo;s own price. A fixed 5% of every fare goes to protecting the reefs these trips depend on.

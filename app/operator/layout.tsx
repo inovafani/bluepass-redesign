@@ -4,7 +4,6 @@ import ConsoleShell from "@/components/console/ConsoleShell";
 import { currentOperatorPathname, requireOperatorOrRedirect } from "@/lib/services/operator/guard";
 import { isClaimPathname } from "@/lib/services/pathname";
 import { operatorSections } from "@/lib/services/operator/sections";
-import { hasClaimedPreparedPage } from "@/lib/services/operators/prepared-pages";
 import { railsAccess } from "@/lib/services/rails/access";
 import { creatorCreditCountry } from "@/lib/services/onboarding/creator-campaigns";
 import "../rails.css";
@@ -34,7 +33,7 @@ export default async function OperatorLayout({ children }: { children: ReactNode
   // Leaving them is always a full page load, so this layout renders again for the console.
   if (isClaimPathname(pathname)) return children;
   const { account, profile } = await requireOperatorOrRedirect(pathname);
-  const [rails, hasPreparedPage] = await Promise.all([railsAccess(profile), hasClaimedPreparedPage(account.id)]);
+  const rails = await railsAccess(profile);
 
   return (
     /* The same console shell as admin, CRM and partner, in the light theme the operator's booking
@@ -44,7 +43,7 @@ export default async function OperatorLayout({ children }: { children: ReactNode
         area="Operator"
         groups={[{
           label: "Menu",
-          items: operatorSections(rails.enabled, hasPreparedPage, creatorCreditCountry(profile.country)).map((section) => ({ ...section, exact: section.href === "/operator" })),
+          items: operatorSections(rails.enabled, creatorCreditCountry(profile.country)).map((section) => ({ ...section, exact: section.href === "/operator" })),
         }]}
         person={profile.companyName ?? account.email}
         role="Operator"

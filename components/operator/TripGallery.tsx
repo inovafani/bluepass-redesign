@@ -16,7 +16,7 @@ const ENDPOINT = "/api/operator/listing-image";
  * edit. Several files can be chosen or dropped together; they upload one after another, and a file
  * that fails is reported by name without stopping the rest.
  */
-export default function TripGallery({ listingId, initialUrls, onChange }: { listingId?: string; initialUrls: string[]; onChange?: (urls: string[]) => void }) {
+export default function TripGallery({ listingId, initialUrls, onChange, save: saveUrls }: { listingId?: string; initialUrls: string[]; onChange?: (urls: string[]) => void; save?: (urls: string[]) => Promise<RailsActionState> }) {
   const [urls, setUrls] = useState(initialUrls);
   const [state, setState] = useState<RailsActionState>(IDLE);
   const [uploading, setUploading] = useState<string | null>(null);
@@ -27,13 +27,15 @@ export default function TripGallery({ listingId, initialUrls, onChange }: { list
   const save = (next: string[]) => {
     setUrls(next);
     onChange?.(next);
-    // No listing yet (a trip being made): the form sends the list along with the rest of the trip.
-    if (listingId) startSaving(async () => setState(await saveTripGalleryAction(listingId, next)));
+    // A caller with its own save (the operator's page gallery) uses it. Otherwise a trip is saved here;
+    // with no listing yet (a trip being made) the form sends the list along with the rest of the trip.
+    if (saveUrls) startSaving(async () => setState(await saveUrls(next)));
+    else if (listingId) startSaving(async () => setState(await saveTripGalleryAction(listingId, next)));
   };
 
   const add = async (files: File[]) => {
     const room = MAX_PHOTOS - urls.length;
-    if (room <= 0) return setState({ status: "error", message: `A trip can have up to ${MAX_PHOTOS} gallery photos. Remove one to add another.` });
+    if (room <= 0) return setState({ status: "error", message: `You can have up to ${MAX_PHOTOS} photos here. Remove one to add another.` });
 
     const uploaded: string[] = [];
     const failures: string[] = [];

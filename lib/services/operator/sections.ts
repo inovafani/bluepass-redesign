@@ -25,13 +25,13 @@ export const RAILS_SECTIONS: OperatorSection[] = [
 /** The creators an operator picked to feature their trips, and their creator credit. */
 export const CREATORS_SECTION: OperatorSection = { href: "/operator/creators", label: "Creators", icon: "creators" };
 
-/** Only for an operator whose page Bluepass prepared from their website. */
+/** Every operator has a public page they can edit; a prepared page adds its own photo and booking choices on the same screen. */
 export const PREPARED_PAGE_SECTION: OperatorSection = { href: "/operator/your-page", label: "Your page", icon: "page" };
 
-export function operatorSections(railsEnabled: boolean, hasPreparedPage = false, creators = true): OperatorSection[] {
+export function operatorSections(railsEnabled: boolean, creators = true): OperatorSection[] {
   return [
     ...OPERATOR_SECTIONS,
-    ...(hasPreparedPage ? [PREPARED_PAGE_SECTION] : []),
+    PREPARED_PAGE_SECTION,
     ...(creators ? [CREATORS_SECTION] : []),
     ...(railsEnabled ? RAILS_SECTIONS : []),
   ];

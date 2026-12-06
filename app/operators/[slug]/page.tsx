@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ClaimFrame from "@/components/operators/ClaimFrame";
+import OperatorProfileView from "@/components/operators/OperatorProfileView";
 import SiteFooter from "@/components/SiteFooter";
 import { PreparedOperatorView } from "@/components/operators/PreparedViews";
 import { requireCurrentAdmin } from "@/lib/services/auth/admin";
 import { loadPublicOperatorLead } from "@/lib/services/operators/operator-public-lead";
 import { loadPreparedPage } from "@/lib/services/operators/prepared-pages";
+import { loadPublicOperator } from "@/lib/services/operators/public-operator";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  // An operator who is approved or live has a full page, whether or not they were ever a lead.
+  const operator = await loadPublicOperator(slug);
+  if (operator) {
+    return {
+      title: `${operator.name} | Bluepass`,
+      description: `${operator.name} on Bluepass: their trips, at their own prices. A fixed 5% of every booking goes to ocean conservation.`,
+    };
+  }
+
   const lead = await loadPublicOperatorLead(slug);
 
   if (!lead) {
@@ -68,6 +79,17 @@ export default async function PublicOperatorPage({
     return (
       <>
         <PreparedOperatorView data={prepared} preview={preview} travellerView={travellerView} />
+        <SiteFooter />
+      </>
+    );
+  }
+
+  // Next: an approved or live operator gets the full page. Only then the plain page for a lead nobody has claimed.
+  const operator = await loadPublicOperator(slug);
+  if (operator) {
+    return (
+      <>
+        <OperatorProfileView operator={operator} />
         <SiteFooter />
       </>
     );

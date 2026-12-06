@@ -1,5 +1,8 @@
 import Link from "next/link";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import PublicPageEditor from "@/components/operator/PublicPageEditor";
+import { prisma } from "@/lib/db/prisma";
+import { ensureOperatorSlug } from "@/lib/services/operators/operator-slug";
 import BookingChooser from "@/components/operator/BookingChooser";
 import FactEditor from "@/components/admin/FactEditor";
 import OwnMediaEditor, { type OwnMediaProps } from "@/components/operator/OwnMediaEditor";
@@ -47,13 +50,26 @@ const SYMBOL: Record<string, string> = { AUD: "A$", USD: "US$", BBD: "BDS$" };
  * those by name; the operator only corrects what it could not tell.
  */
 export default async function OperatorPagePhotos({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
-  const { account } = await requireOperatorOrRedirect("/operator/your-page");
+  const { account, profile } = await requireOperatorOrRedirect("/operator/your-page");
   const [claimed, booking, { welcome }] = await Promise.all([claimedPreparedPage(account.id), preparedBookingFor(account.id), searchParams]);
   const loaded = claimed?.claimApproved ? await loadPreparedPage(claimed.slug, { preview: true }) : null;
 
   if (!claimed) {
+    const page = await prisma.operatorProfile.findUniqueOrThrow({
+      where: { id: profile.id },
+      select: { slug: true, companyName: true, status: true, about: true, logoUrl: true, coverUrl: true, galleryUrls: true },
+    });
+    const slug = await ensureOperatorSlug({ id: profile.id, slug: page.slug, companyName: page.companyName });
+    const live = page.status === "APPROVED" || page.status === "LIVE";
     return (
-      <AdminPageHeader title="No prepared page" support="Bluepass has not prepared a page for your business. Your trips show from what you add under Trips." />
+      <>
+        <AdminPageHeader
+          title="Your page"
+          support="What travellers see about you: a few lines above your trips, and photos below them. Everything saves as you go and shows straight away."
+          aside={live ? <Link href={`/operators/${slug}`} target="_blank" className="ds-body-sm">See your page ↗</Link> : null}
+        />
+        <PublicPageEditor about={page.about ?? ""} logoUrl={page.logoUrl} coverUrl={page.coverUrl} galleryUrls={page.galleryUrls} />
+      </>
     );
   }
 
