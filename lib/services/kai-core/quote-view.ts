@@ -29,7 +29,7 @@ export type KaiCoreBluePassQuote = {
   confirmationText: string | null;
 };
 
-export type QuoteAction = "approve" | "pay" | null;
+export type QuoteAction = "pay" | null;
 
 export type QuoteView = {
   title: string;
@@ -45,10 +45,13 @@ export function quoteView(quote: KaiCoreBluePassQuote, payment?: string | null):
   const canPay = Boolean(quote.grossPriceCents && quote.grossPriceCents > 0);
   const stage = quote.operationalStatus;
 
+  // A priced quote is payable straight away: paying is the traveller's agreement to the price.
+  const payable = stage === "READY_FOR_TRAVELLER" || stage === "TRAVELLER_APPROVED" || stage === "PAYMENT_READY";
+
   const banner =
-    payment === "success" && (stage === "PAYMENT_READY" || stage === "TRAVELLER_APPROVED")
+    payment === "success" && payable
       ? "Thanks. If you have just paid, it can take a minute to show here. Refresh this page to check."
-      : payment === "cancelled" && stage === "PAYMENT_READY"
+      : payment === "cancelled" && payable
         ? "Payment cancelled. You have not been charged. You can pay whenever you are ready."
         : null;
 
@@ -62,18 +65,11 @@ export function quoteView(quote: KaiCoreBluePassQuote, payment?: string | null):
         banner,
       };
     case "READY_FOR_TRAVELLER":
-      return {
-        title: `Your quote from ${operator}.`,
-        lead: `Check the details below. Approving tells ${operator} you are happy with the price. It does not charge you or book anything yet.`,
-        action: "approve",
-        actionLabel: "Approve this quote",
-        banner,
-      };
     case "TRAVELLER_APPROVED":
       return {
-        title: "Quote approved.",
-        lead: `We have told ${operator}. They will send payment details next, and we will message you when they do. You have not been charged.`,
-        action: null,
+        title: `Your quote from ${operator}.`,
+        lead: `Check the details below, then pay securely to book it. Nothing is charged until you do, and ${operator} is told as soon as you have paid.`,
+        action: canPay ? "pay" : null,
         actionLabel: null,
         banner,
       };
@@ -96,7 +92,7 @@ export function quoteView(quote: KaiCoreBluePassQuote, payment?: string | null):
     case "PAID":
       return {
         title: "Payment received.",
-        lead: `${operator} is confirming your booking. We will message you as soon as they do.`,
+        lead: `Thank you. Your booking with ${operator} is confirmed and we have told them.`,
         action: null,
         actionLabel: null,
         banner: null,

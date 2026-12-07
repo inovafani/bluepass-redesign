@@ -6,7 +6,7 @@ import QuoteButton from "@/components/quotes/QuoteButton";
 import { getKaiCoreBluePassQuote, QUOTE_ID_PATTERN } from "@/lib/services/kai-core/quotes";
 import { quoteView } from "@/lib/services/kai-core/quote-view";
 import { formatMoney } from "@/lib/services/rails/money";
-import { approveQuoteAction, payQuoteAction } from "./actions";
+import { payQuoteAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 // The id in the address is the traveller's key to their quote: keep it out of search results and
@@ -18,7 +18,6 @@ export const metadata: Metadata = {
 };
 
 const NOTICES: Record<string, string> = {
-  approve_failed: "We could not record your approval just now. Nothing has changed. Please try again in a moment.",
   pay_failed: "Payment is not available just yet. You have not been charged. Please try again shortly, or reply to our message and we will help.",
 };
 
@@ -96,12 +95,6 @@ export default async function QuotePage({
             <p className="bk-done__note ds-body-sm">{quote.confirmationText}</p>
           ) : null}
 
-          {view.action === "approve" ? (
-            <form action={approveQuoteAction} className="bk-done__actions">
-              <input type="hidden" name="quoteId" value={quote.id} />
-              <QuoteButton pendingLabel="Approving…">{view.actionLabel}</QuoteButton>
-            </form>
-          ) : null}
           {view.action === "pay" ? (
             <form action={payQuoteAction} className="bk-done__actions">
               <input type="hidden" name="quoteId" value={quote.id} />
