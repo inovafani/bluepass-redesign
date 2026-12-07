@@ -26,17 +26,15 @@ const at = (operationalStatus: KaiCoreBluePassQuote["operationalStatus"], extra:
 });
 
 describe("quoteView", () => {
-  it("offers approval only while the quote is ready for the traveller", () => {
-    expect(quoteView(at("READY_FOR_TRAVELLER")).action).toBe("approve");
-    for (const stage of ["NEEDS_FINAL_PRICE", "TRAVELLER_APPROVED", "PAID", "BOOKING_CONFIRMED"] as const) {
+  it("offers payment as soon as there is a price, with no separate approval step", () => {
+    for (const stage of ["READY_FOR_TRAVELLER", "TRAVELLER_APPROVED", "PAYMENT_READY"] as const) {
+      expect(quoteView(at(stage)).action).toBe("pay");
+      expect(quoteView(at(stage, { grossPriceCents: null })).action).toBeNull();
+      expect(quoteView(at(stage, { grossPriceCents: 0 })).action).toBeNull();
+    }
+    for (const stage of ["NEEDS_FINAL_PRICE", "PAID", "BOOKING_CONFIRMED"] as const) {
       expect(quoteView(at(stage)).action).toBeNull();
     }
-  });
-
-  it("offers payment only when the operator has sent payment details and there is a price", () => {
-    expect(quoteView(at("PAYMENT_READY")).action).toBe("pay");
-    expect(quoteView(at("PAYMENT_READY", { grossPriceCents: null })).action).toBeNull();
-    expect(quoteView(at("PAYMENT_READY", { grossPriceCents: 0 })).action).toBeNull();
   });
 
   it("never claims a booking or a charge before they exist", () => {
@@ -56,8 +54,10 @@ describe("quoteView", () => {
     expect(quoteView(at("PAYMENT_READY"), "success").banner).toMatch(/refresh/i);
     expect(quoteView(at("TRAVELLER_APPROVED"), "success").banner).toMatch(/refresh/i);
     expect(quoteView(at("PAYMENT_READY"), "cancelled").banner).toMatch(/not been charged/i);
+    expect(quoteView(at("READY_FOR_TRAVELLER"), "success").banner).toMatch(/refresh/i);
+    expect(quoteView(at("READY_FOR_TRAVELLER"), "cancelled").banner).toMatch(/not been charged/i);
     expect(quoteView(at("PAID"), "success").banner).toBeNull();
-    expect(quoteView(at("READY_FOR_TRAVELLER"), "cancelled").banner).toBeNull();
+    expect(quoteView(at("NEEDS_FINAL_PRICE"), "cancelled").banner).toBeNull();
     expect(quoteView(at("PAYMENT_READY")).banner).toBeNull();
   });
 });
