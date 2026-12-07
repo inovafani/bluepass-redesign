@@ -28,11 +28,9 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({ ok: true, reference: result.booking.reference, duplicate: result.duplicate, conflict: result.conflict });
 }
 
+/** Same convention as /api/internal/operator-payout-account: Kai sends its BLUEPASS_APP_SERVICE_TOKEN, which is this app's INTERNAL_SERVICE_TOKEN. */
 function isAuthorizedKaiBridgeRequest(request: NextRequest) {
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
-  if (!token) return false;
-  const allowed = [process.env.KAI_CORE_ADMIN_TOKEN, process.env.BLUEPASS_SERVICE_TOKEN]
-    .map((value) => value?.trim())
-    .filter((value): value is string => Boolean(value));
-  return allowed.includes(token);
+  const expected = process.env.INTERNAL_SERVICE_TOKEN?.trim();
+  return Boolean(token && expected && token === expected);
 }
