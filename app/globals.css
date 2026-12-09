@@ -7644,6 +7644,177 @@ html.is-scroll-locked body {
   }
 }
 
+/* Instagram highlights under the waitlist card. Transparent on purpose: the gate's fixed,
+   blurred backdrop keeps running behind it, so the page reads as one surface down to the footer. */
+.igh {
+  position: relative;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) calc(var(--space-xl) * 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xl);
+}
+.igh__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-sm);
+  max-width: 560px;
+}
+.igh__handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.igh__handle:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.igh__title {
+  color: #ffffff;
+  text-wrap: balance;
+}
+.igh__body {
+  color: rgba(255, 255, 255, 0.68);
+  text-wrap: pretty;
+}
+.igh__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+/* Middle two sit lower, so the row reads as a loose film strip rather than a spreadsheet. */
+@media (min-width: 781px) {
+  .igh__post:nth-child(2),
+  .igh__post:nth-child(3) {
+    transform: translateY(32px);
+  }
+}
+.igh__card {
+  position: relative;
+  display: block;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  text-decoration: none;
+  isolation: isolate;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s ease, border-color 0.3s ease;
+}
+.igh__img {
+  object-fit: cover;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.igh__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 9, 0) 45%, rgba(10, 10, 9, 0.85) 100%);
+  transition: opacity 0.4s ease;
+}
+.igh__badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.igh__meta {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.igh__place {
+  color: rgba(255, 255, 255, 0.62);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.igh__name {
+  font-weight: 700;
+  color: #ffffff;
+}
+.igh__card:hover,
+.igh__card:focus-visible {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 34px 80px rgba(0, 0, 0, 0.55);
+}
+.igh__card:hover .igh__img,
+.igh__card:focus-visible .igh__img {
+  transform: scale(1.06);
+}
+.igh__card:hover .igh__badge,
+.igh__card:focus-visible .igh__badge {
+  background: #ffffff;
+  color: #0a0a09;
+  transform: scale(1.1);
+}
+.igh__card:hover .igh__meta,
+.igh__card:focus-visible .igh__meta {
+  transform: translateY(-4px);
+}
+.igh__card:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 3px;
+}
+.igh__cta {
+  /* clears the 32px drop on the middle two cards */
+  margin-top: calc(var(--space-md) + 32px);
+}
+.igh__cta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 780px) {
+  .igh__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .igh__cta {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .igh__card,
+  .igh__img,
+  .igh__meta,
+  .igh__badge {
+    transition: none;
+  }
+}
+
 .legalpage__list {
   color: var(--color-ink-muted);
   line-height: 1.6;

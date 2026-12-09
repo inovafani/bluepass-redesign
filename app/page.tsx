@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import DiscoverPageContent from "@/components/discover/DiscoverPageContent";
 import WaitlistGate from "@/components/discover/WaitlistGate";
+import InstagramHighlights from "@/components/discover/InstagramHighlights";
 import SiteFooter from "@/components/SiteFooter";
 
 /* Evaluated server-side, before any trip data is fetched - a plain (non-NEXT_PUBLIC) env var read
@@ -45,6 +46,7 @@ export default async function DiscoverPage() {
       // leaving main transparent doesn't affect how the footer reads once scrolled to.
       <main style={{ position: "relative" }}>
         <WaitlistGate />
+        <InstagramHighlights />
         <SiteFooter />
       </main>
     );
