@@ -29,6 +29,9 @@ export const metadata: Metadata = {
  * top padding (`boats--lead`) to well under the 76px nav, so without this offset
  * the display line would sit behind the bar.
  */
+// Same switch as the Trips gate (app/page.tsx): while it is on, the CTAs into trips open the coming-soon popup.
+const tripsLocked = process.env.WAITLIST_POPUP_ENABLED === "true";
+
 export default function ExplorePage() {
   return (
     <main
@@ -40,7 +43,7 @@ export default function ExplorePage() {
       <ExploreSection />
       <ConservationSection />
       <PartnersSection />
-      <CtaFooter />
+      <CtaFooter tripsLocked={tripsLocked} />
     </main>
   );
 }

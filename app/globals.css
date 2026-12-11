@@ -2213,6 +2213,10 @@ html.is-scroll-locked,
 html.is-scroll-locked body {
   overflow: hidden;
 }
+/* Keep the hidden scrollbar's width reserved, or the page widens and jumps sideways on lock. */
+html.is-scroll-locked {
+  scrollbar-gutter: stable;
+}
 
 /* How it works ------------------------------------------------------------ */
 .steps {
@@ -7642,6 +7646,65 @@ html.is-scroll-locked body {
   .wlgate__role {
     min-width: 84px;
   }
+}
+
+/* The same card as a popup (WaitlistDialog), for trip CTAs while trips are locked. */
+.wldialog {
+  width: min(880px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100svh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xxl);
+  background: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wldialog::backdrop {
+  background: rgba(10, 10, 9, 0.6);
+  backdrop-filter: blur(8px);
+}
+.wldialog[open] {
+  animation: wldialog-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wldialog[open]::backdrop {
+  animation: wldialog-fade 0.35s ease;
+}
+@keyframes wldialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+@keyframes wldialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wldialog[open],
+  .wldialog[open]::backdrop {
+    animation: none;
+  }
+}
+.wldialog__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.wldialog__close:hover {
+  border-color: var(--color-ink-muted);
 }
 
 /* Instagram highlights under the waitlist card. Transparent on purpose: the gate's fixed,

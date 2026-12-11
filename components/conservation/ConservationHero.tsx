@@ -95,11 +95,13 @@ export default function ConservationHero() {
               Find a trip
             </Button>
           </Link>
+          {/* Hidden with the PartnerEvidence section it jumps to; restore together.
           <Link href="#partners" style={{ textDecoration: "none" }}>
             <Button variant="translucent" large>
               See partners
             </Button>
           </Link>
+          */}
         </div>
 
         {/* The claim, shown rather than stated — where a fare actually splits. */}

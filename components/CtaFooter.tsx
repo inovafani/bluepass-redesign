@@ -1,17 +1,21 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { gsap, useGSAP, reduced } from "@/lib/gsap";
 import { ctaImage } from "@/lib/data";
 import ParallaxMedia from "./ui/ParallaxMedia";
 import { MaskLines, Rail } from "./ui/Text";
 import Button from "./ui/Button";
 import SiteFooter from "./SiteFooter";
+import WaitlistDialog from "./discover/WaitlistDialog";
 
 const SCRIM = 0.6;
 
-export default function CtaFooter() {
+/** `tripsLocked` (WAITLIST_POPUP_ENABLED, read by the page) turns both CTAs into the coming-soon popup. */
+export default function CtaFooter({ tripsLocked = false }: { tripsLocked?: boolean }) {
   const ref = useRef<HTMLElement>(null);
+  const [soonOpen, setSoonOpen] = useState(false);
+  const soon = () => setSoonOpen(true);
 
   useGSAP(
     () => {
@@ -64,10 +68,14 @@ export default function CtaFooter() {
         >
           <MaskLines lines={["Book the ocean.", "Leave it better."]} className="ds-display-lg" stagger={0.13} />
           <div className="cta__ctas" style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
-            <Button variant="primary" large>
+            <Button variant="primary" large onClick={tripsLocked ? soon : () => window.location.assign("/")}>
               Explore trips
             </Button>
-            <Button variant="translucent" large>
+            <Button
+              variant="translucent"
+              large
+              onClick={tripsLocked ? soon : () => window.dispatchEvent(new Event("kai:open"))}
+            >
               Ask Kai →
             </Button>
           </div>
@@ -78,6 +86,8 @@ export default function CtaFooter() {
 
         <Rail label="Book" />
       </div>
+
+      <WaitlistDialog open={soonOpen} onClose={() => setSoonOpen(false)} />
 
       <SiteFooter />
     </section>

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import ConservationHero from "@/components/conservation/ConservationHero";
 import PromiseGrid from "@/components/conservation/PromiseGrid";
-import PartnerEvidence from "@/components/conservation/PartnerEvidence";
-import ReportAnatomy from "@/components/conservation/ReportAnatomy";
+// Hidden for now (Dec 2026); restore by uncommenting.
+// import PartnerEvidence from "@/components/conservation/PartnerEvidence";
+// import ReportAnatomy from "@/components/conservation/ReportAnatomy";
 import ConservationCta from "@/components/conservation/ConservationCta";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -17,8 +18,7 @@ export default function ConservationPage() {
     <main style={{ background: "var(--color-canvas)", position: "relative" }}>
       <ConservationHero />
       <PromiseGrid />
-      <PartnerEvidence />
-      <ReportAnatomy />
+      {/* Hidden for now: <PartnerEvidence /> <ReportAnatomy /> */}
       <ConservationCta />
       <SiteFooter />
     </main>

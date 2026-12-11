@@ -26,6 +26,19 @@ const at = (operationalStatus: KaiCoreBluePassQuote["operationalStatus"], extra:
 });
 
 describe("quoteView", () => {
+  it("closes an expired quote instead of offering payment", () => {
+    for (const stage of ["READY_FOR_TRAVELLER", "TRAVELLER_APPROVED", "PAYMENT_READY"] as const) {
+      const view = quoteView(at(stage, { paymentExpired: true }));
+      expect(view.action).toBeNull();
+      expect(view.title).toBe("This quote has expired.");
+      expect(view.lead).toContain("not been charged");
+    }
+  });
+
+  it("does not expire a quote that has been paid", () => {
+    expect(quoteView(at("PAID", { paymentExpired: true })).title).toBe("Payment received.");
+  });
+
   it("offers payment as soon as there is a price, with no separate approval step", () => {
     for (const stage of ["READY_FOR_TRAVELLER", "TRAVELLER_APPROVED", "PAYMENT_READY"] as const) {
       expect(quoteView(at(stage)).action).toBe("pay");

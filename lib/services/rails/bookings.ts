@@ -686,7 +686,15 @@ export async function cancelBooking(
   }
   const reason = input.reason.trim().slice(0, 300) || "Cancelled by the operator";
 
-  const refundable = booking.paymentStatus === "PAID" || booking.paymentStatus === "PARTIALLY_REFUNDED"
+  // A charter paid in the Kai chat was charged on Kai's side: there is nothing here to refund, and an
+  // operator cancelling it would free the day while the traveller's money stays put. Only the BluePass
+  // team can cancel one (the day is freed, the refund is made by hand in Stripe).
+  const paidOnKai = booking.source === "KAI" && !booking.stripePaymentIntentId;
+  if (paidOnKai && !input.actor.startsWith("admin:")) {
+    return fail("INVALID", "This charter was paid through BluePass chat, so BluePass handles any cancellation and refund. Contact BluePass and we will cancel it for you.");
+  }
+
+  const refundable = !paidOnKai && (booking.paymentStatus === "PAID" || booking.paymentStatus === "PARTIALLY_REFUNDED")
     ? booking.totalCents - booking.refundedCents
     : 0;
   if (refundable > 0 && (!payments || !booking.stripePaymentIntentId)) {

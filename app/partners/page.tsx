@@ -4,8 +4,9 @@ import PartnersHero from "@/components/partners/PartnersHero";
 import WhyPartner from "@/components/partners/WhyPartner";
 import QuietMoves from "@/components/partners/QuietMoves";
 import Toolkit, { type PartnerToolkitState } from "@/components/partners/Toolkit";
-import FeaturedCreators from "@/components/partners/FeaturedCreators";
-import ReelProof from "@/components/partners/ReelProof";
+// Hidden for now (Dec 2026); restore by uncommenting.
+// import FeaturedCreators from "@/components/partners/FeaturedCreators";
+// import ReelProof from "@/components/partners/ReelProof";
 import PartnersCta from "@/components/partners/PartnersCta";
 import SiteFooter from "@/components/SiteFooter";
 import { currentPartnerAccess } from "@/lib/services/partner/guard";
@@ -65,8 +66,7 @@ export default function PartnersPage() {
       <Suspense fallback={<Toolkit state={{ kind: "demo" }} />}>
         <PartnerToolkit />
       </Suspense>
-      <FeaturedCreators />
-      <ReelProof />
+      {/* Hidden for now: <FeaturedCreators /> <ReelProof /> */}
       <PartnersCta />
       <SiteFooter />
     </main>

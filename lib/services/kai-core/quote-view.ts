@@ -27,6 +27,8 @@ export type KaiCoreBluePassQuote = {
   terms: string | null;
   paymentText: string | null;
   confirmationText: string | null;
+  /** Kai holds a price for 12 hours from when the operator sent it. Absent on an older Kai: treated as open. */
+  paymentExpired?: boolean;
 };
 
 export type QuoteAction = "pay" | null;
@@ -48,6 +50,16 @@ export function quoteView(quote: KaiCoreBluePassQuote, payment?: string | null):
   // A priced quote is payable straight away: paying is the traveller's agreement to the price.
   const payable = stage === "READY_FOR_TRAVELLER" || stage === "TRAVELLER_APPROVED" || stage === "PAYMENT_READY";
 
+  if (payable && quote.paymentExpired) {
+    return {
+      title: "This quote has expired.",
+      lead: `A price from ${operator} is held for 12 hours, and that time has passed. You have not been charged. Message us on WhatsApp and we will ask ${operator} again.`,
+      action: null,
+      actionLabel: null,
+      banner: null,
+    };
+  }
+
   const banner =
     payment === "success" && payable
       ? "Thanks. If you have just paid, it can take a minute to show here. Refresh this page to check."
@@ -68,7 +80,7 @@ export function quoteView(quote: KaiCoreBluePassQuote, payment?: string | null):
     case "TRAVELLER_APPROVED":
       return {
         title: `Your quote from ${operator}.`,
-        lead: `Check the details below, then pay securely to book it. Nothing is charged until you do, and ${operator} is told as soon as you have paid.`,
+        lead: `Check the details below, then pay securely within 12 hours of receiving it to book it. Nothing is charged until you do, and ${operator} is told as soon as you have paid.`,
         action: canPay ? "pay" : null,
         actionLabel: null,
         banner,
